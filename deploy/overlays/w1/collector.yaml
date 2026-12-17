@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+spec:
+  selector:
+    matchLabels: {app: otel-collector}
+  template:
+    metadata:
+      labels: {app: otel-collector}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: collector
+        image: otel/opentelemetry-collector-contrib:0.123.0
+        args: ["--config=/config/collector-config.yaml"]
+        envFrom:
+        - secretRef: {name: langfuse-export}
+        ports: [{containerPort: 4318}]
+        readinessProbe:
+          tcpSocket: {port: 4318}
+        resources:
+          limits: {memory: 512Mi}
+        volumeMounts:
+        - {name: config, mountPath: /config, readOnly: true}
+      volumes:
+      - name: config
+        configMap: {name: otel-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+spec:
+  selector: {app: otel-collector}
+  ports: [{port: 4318}]

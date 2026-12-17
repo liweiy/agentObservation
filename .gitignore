@@ -1,0 +1,12 @@
+.DS_Store
+.idea/
+*.iml
+.vscode/
+**/target/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+deploy/**/secret.local.yaml

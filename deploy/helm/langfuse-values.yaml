@@ -1,0 +1,11 @@
+# Isolated local cluster. Merge with a private file for credentials.
+langfuse:
+  nextauth:
+    url: http://localhost:3000
+  web:
+    replicas: 1
+  worker:
+    replicas: 1
+clickhouse:
+  shards: 1
+  replicaCount: 1

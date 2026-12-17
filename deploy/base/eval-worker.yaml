@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eval-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eval-worker
+  template:
+    metadata:
+      labels:
+        app: eval-worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: eval-worker
+        image: eval-worker:dev
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: SERVER_PORT
+          value: "8080"
+        - name: OTEL_SERVICE_NAME
+          value: eval-worker
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 768Mi}
+        startupProbe:
+          httpGet: {path: /actuator/health/liveness, port: http}
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          httpGet: {path: /actuator/health/readiness, port: http}
+        livenessProbe:
+          httpGet: {path: /actuator/health/liveness, port: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eval-worker
+spec:
+  selector:
+    app: eval-worker
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http

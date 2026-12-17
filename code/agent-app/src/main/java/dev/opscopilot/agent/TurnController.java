@@ -1,0 +1,76 @@
+package dev.opscopilot.agent;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.UUID;
+
+@Profile({"demo", "live"})
+@RestController
+class TurnController {
+    record Request(@NotBlank @Size(max = 2000) String text, boolean stream, ModelPort.Scenario scenario) {}
+    private final TurnService service;
+    private final ModelPort model;
+    private final EvidenceStore store;
+    private final ObjectMapper json;
+
+    TurnController(TurnService service, ModelPort model, EvidenceStore store, ObjectMapper json) {
+        this.service = service;
+        this.model = model;
+        this.store = store;
+        this.json = json;
+    }
+
+    @GetMapping("/v1/messages/{id}")
+    EvidenceStore.Message message(@PathVariable UUID id) {
+        if (!(model instanceof DemoModel)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        var row = store.find(id);
+        if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return row;
+    }
+
+    @PostMapping({"/v1/turns", "/chat"})
+    TurnService.Answer turn(@Valid @RequestBody Request request, HttpServletResponse response) {
+        var scenario = request.scenario() == null ? ModelPort.Scenario.NORMAL : request.scenario();
+        if (scenario != ModelPort.Scenario.NORMAL && !(model instanceof DemoModel))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if (request.stream()) {
+            response.setContentType("text/event-stream;charset=UTF-8");
+            response.setHeader("Cache-Control", "no-store");
+            service.answer(request.text(), scenario, answer -> {
+                event(response, "meta", Map.of("messageId", answer.messageId(), "runId", answer.runId()));
+                if (answer.answer() != null) {
+                    answer.answer().codePoints().forEach(cp -> event(response, "delta", Character.toString(cp)));
+                }
+                event(response, answer.answer() == null ? "error" : "done", answer);
+            });
+            return null;
+        }
+        var answer = service.answer(request.text(), scenario, ignored -> {});
+        if ("timeout".equals(answer.status())) response.setStatus(504);
+        if ("failed".equals(answer.status())) response.setStatus(502);
+        return answer;
+    }
+
+    private void event(HttpServletResponse response, String type, Object data) {
+        try {
+            var output = response.getOutputStream();
+            output.write(("event: " + type + "\ndata: " + json.writeValueAsString(data) + "\n\n")
+                    .getBytes(StandardCharsets.UTF_8));
+            output.flush();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-dev
+resources:
+- ../dev
+- collector.yaml
+- postgres.yaml
+configMapGenerator:
+- name: otel-config
+  files: [collector-config.yaml]
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: agent-app
+    spec:
+      template:
+        spec:
+          containers:
+          - name: agent-app
+            image: agent-app:w1
+            env:
+            - name: JAVA_TOOL_OPTIONS
+              value: -javaagent:/opt/otel.jar
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
+            - name: OTEL_METRICS_EXPORTER
+              value: none
+            - name: OTEL_LOGS_EXPORTER
+              value: none
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://agent-postgres:5432/agent
+            - name: SPRING_DATASOURCE_USERNAME
+              value: agent
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: agent-db
+                  key: password

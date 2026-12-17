@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: agent-db
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-postgres
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: agent-postgres}
+  template:
+    metadata:
+      labels: {app: agent-postgres}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        env:
+        - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+        - {name: POSTGRES_USER, value: agent}
+        - {name: POSTGRES_DB, value: agent}
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: agent-db, key: password}
+        readinessProbe:
+          exec:
+            command: [pg_isready, -U, agent, -d, agent]
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: agent-db}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-postgres
+spec:
+  selector: {app: agent-postgres}
+  ports: [{port: 5432}]

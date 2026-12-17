@@ -1,0 +1,7 @@
+**
+!*/
+!*/target/
+!*/target/*.jar
+
+!target/otel/
+!target/otel/*.jar

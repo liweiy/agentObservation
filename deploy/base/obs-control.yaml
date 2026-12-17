@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: obs-control
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: obs-control
+  template:
+    metadata:
+      labels:
+        app: obs-control
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: obs-control
+        image: obs-control:dev
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        ports:
+        - name: http
+          containerPort: 8080
+        env:
+        - name: SERVER_PORT
+          value: "8080"
+        - name: OTEL_SERVICE_NAME
+          value: obs-control
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+          limits: {cpu: "1", memory: 768Mi}
+        startupProbe:
+          httpGet: {path: /actuator/health/liveness, port: http}
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          httpGet: {path: /actuator/health/readiness, port: http}
+        livenessProbe:
+          httpGet: {path: /actuator/health/liveness, port: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: obs-control
+spec:
+  selector:
+    app: obs-control
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
