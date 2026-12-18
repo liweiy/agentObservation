@@ -1,0 +1,614 @@
+{
+  "fixture": "ledger-v1",
+  "samples": [
+    {
+      "amount": "80.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-1",
+      "kind": "normal",
+      "observed": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "observedAmount": "80.00",
+      "sourceSpan": "9b64cbf9d2fb1c13",
+      "sourceTrace": "54eb8b3d87102ef1c6b58e05cb4898fa"
+    },
+    {
+      "amount": "80.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-2",
+      "kind": "router",
+      "observed": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "observedAmount": "120.00",
+      "sourceSpan": "41c020d39975f364",
+      "sourceTrace": "6a2f96e9b60cdfa3063c9b2146a164f0"
+    },
+    {
+      "amount": "80.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-3",
+      "kind": "child",
+      "observed": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "observedAmount": "120.00",
+      "sourceSpan": "b95ead044ee7ef68",
+      "sourceTrace": "286816be61b29818ab99c2c25ad589eb"
+    },
+    {
+      "amount": "80.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-4",
+      "kind": "metric-zone",
+      "observed": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "observedAmount": "50.00",
+      "sourceSpan": "146e008a270c2d88",
+      "sourceTrace": "9819547e8c4d9fa28838849d620d0d83"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-5",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-6",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-7",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-8",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-9",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-10",
+      "kind": "boundary"
+    },
+    {
+      "amount": "100.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-11",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-12",
+      "kind": "boundary"
+    },
+    {
+      "amount": "100.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-13",
+      "kind": "boundary"
+    },
+    {
+      "amount": "100.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-14",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-15",
+      "kind": "boundary"
+    },
+    {
+      "amount": "100.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-10",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-16",
+      "kind": "boundary"
+    },
+    {
+      "amount": "80.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-17",
+      "kind": "boundary"
+    },
+    {
+      "amount": "40.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-18",
+      "kind": "boundary"
+    },
+    {
+      "amount": "120.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-19",
+      "kind": "boundary"
+    },
+    {
+      "amount": "100.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-20",
+      "kind": "boundary"
+    },
+    {
+      "amount": "40.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-21",
+      "kind": "boundary"
+    },
+    {
+      "amount": "140.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-22",
+      "kind": "boundary"
+    },
+    {
+      "amount": "30.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-23",
+      "kind": "boundary"
+    },
+    {
+      "amount": "40.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-24",
+      "kind": "boundary"
+    },
+    {
+      "amount": "70.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-25",
+      "kind": "boundary"
+    },
+    {
+      "amount": "50.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-26",
+      "kind": "boundary"
+    },
+    {
+      "amount": "40.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-27",
+      "kind": "boundary"
+    },
+    {
+      "amount": "90.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-11",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-28",
+      "kind": "boundary"
+    },
+    {
+      "amount": "50.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-29",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-30",
+      "kind": "boundary"
+    },
+    {
+      "amount": "50.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-31",
+      "kind": "boundary"
+    },
+    {
+      "amount": "50.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-32",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-33",
+      "kind": "boundary"
+    },
+    {
+      "amount": "50.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "Asia/Shanghai"
+      },
+      "id": "case-34",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-35",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-36",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "NET",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-37",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "IOS",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-38",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "ANDROID",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-39",
+      "kind": "boundary"
+    },
+    {
+      "amount": "0.00",
+      "expected": {
+        "activity": "D11",
+        "currency": "CNY",
+        "day": "2026-11-12",
+        "metric": "GROSS",
+        "platform": "ALL",
+        "region": "SOUTH",
+        "zone": "UTC"
+      },
+      "id": "case-40",
+      "kind": "boundary"
+    }
+  ],
+  "version": 1
+}

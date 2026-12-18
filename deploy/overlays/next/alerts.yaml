@@ -1,0 +1,25 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ops-quality
+  namespace: agent-dev
+spec:
+  groups:
+  - name: ops-quality
+    rules:
+    - alert: SessionFilterDrift
+      expr: sum(increase(agent_session_turns_total{outcome="drift"}[10m])) > 0
+      labels: {severity: warning}
+      annotations:
+        summary: 筛选条件与执行参数不一致，检查会话回放与 agent.route
+    - alert: NegativeFeedback
+      expr: sum(increase(agent_feedback_total{vote="negative"}[15m])) >= 5
+      labels: {severity: warning}
+      annotations:
+        summary: 负反馈增加，请按反馈记录检查消息与 Trace
+    - alert: TraceExportFailure
+      expr: sum(increase(otelcol_exporter_send_failed_spans_total[5m])) > 0
+      for: 3m
+      labels: {severity: warning}
+      annotations:
+        summary: 检查 Collector 导出配置与后端队列

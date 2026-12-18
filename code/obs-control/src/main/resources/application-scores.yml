@@ -1,0 +1,6 @@
+spring:
+  flyway.enabled: false
+  datasource:
+    url: ${SCORE_DB_URL}
+    username: ${SCORE_DB_USER}
+    password: ${SCORE_DB_PASSWORD}

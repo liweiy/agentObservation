@@ -22,9 +22,9 @@ curl -fsS http://127.0.0.1:8088/actuator/prometheus | grep agent_turns_total
 | 模块 | 本机端口 | 当前能力 |
 |---|---|---|
 | agent-app | 8088 | demo 下提供同步问答、关键词匹配、模型桩、业务 Span 与请求计数 |
-| obs-control | 8081 | 控制服务入口 |
-| eval-worker | 8082 | 评估服务入口 |
-| marketing-service | 8083 | 营销服务入口 |
+| obs-control | 8081 | 反馈投递与管理端点 |
+| eval-worker | 8082 | 回归规则与门禁 CLI |
+| marketing-service | 8083 | 只读查询与审批沙箱 |
 | telemetry-lib | 无 | 同步 Span 封装 |
 
 其他服务用 java -jar code/模块名/target/模块名.jar 单独启动。四个服务均暴露 Actuator 健康探针与 Prometheus 端点。默认未启用 demo。W1 提供 PostgreSQL、OpenAI 兼容接口和 OTLP 配置。接口未鉴权，仅限隔离环境。
@@ -83,3 +83,23 @@ curl -fsS 'http://127.0.0.1:8088/v1/runs?arm=B&model=demo-stub&prompt_version=v2
 [观测契约与计费](reports/w2/telemetry-contract.md) · [实验门槛](reports/w2/plan.md)
 
 若 Langfuse 暂时繁忙，可使用 `python3 code/w2.py --resume` 仅重跑最近一次回查。断点位于 code/target/w2-replay.json。实验 JVM 关闭 JDBC 自动埋点，避免账本查询自身生成大量 Span。普通服务不受此设置影响。live 首个非空内容延迟见 app.ttft_us，最终用量由供应商 usage 块提供。未配置真实价格时不估算费用。
+
+## 第 3 至 9 周 · 本机开发链路
+
+在本机执行 `make demo-next`。需要 Java 21、Maven、Docker Compose、kubectl、Python 3、OpenSSL、curl 和 shasum。预留 19080、19081、19083、13200、13000、14318。临时服务只绑定回环地址，测试结束停止三个 JVM 与临时 PostgreSQL。Langfuse、Tempo 与 Collector 保持运行。Tempo 本地临时存储保留 24 小时。单独重跑门禁使用 `make regression`，无需 Langfuse。测试脚本会改写相应报告，已冻结快照不自动覆盖。
+
+### 会话与反馈
+
+仅 demo 模式开放，SESSION_TOKENS 为逗号分隔的独立随机令牌（每个至少 32 字符）。通过 Authorization Bearer 传入，服务端以令牌摘要隔离用户。营销服务 sandbox 模式使用独立 MARKETING_TOKEN，两个服务配置相同的查询令牌。审批使用另外两个不同的 OPERATOR_TOKEN、APPROVER_TOKEN。所有令牌在实验中临时生成。
+
+1. POST /v1/sessions 创建会话。POST /v1/sessions/{id}/turns 使用 `{"requestId":"随机 UUID","revision":0,"text":"实收"}`，后续带上轮返回的 revision。支持换双11、只看华南、只看iOS、只看Android、全部平台、毛收、查询。发礼包仅返回 proposed。故障夹具须显式启用 DEMO_FAULTS。
+2. GET /v1/sessions/{id}/turns 查看前后状态、来源轮次、路由与实际查询。冲突返回 409，越权返回 404。会话用固定指令和确定性营销查询，不调用真实大模型。每次事务锁定本会话，远程调用期间持锁，仅用于开发。
+3. POST /v1/messages/{messageId}/feedback 接收 eventId、vote（1 或 -1）、reason（WRONG_PLATFORM、WRONG_METRIC、WRONG_TIME、HELPFUL、OTHER）及可选 note。GET 同路径按最新优先。备注仅在本机实验库存储，不发往 Langfuse。负反馈从 GET /v1/feedback/{eventId}/candidate 生成待审记录。严禁导入未脱敏业务数据。
+4. obs-control 的 scores 模式独立投影事件。最多 8 次指数退避。通过 `SELECT event_id,attempts FROM score_outbox WHERE delivered_at IS NULL` 排查待投递记录，trace_id 为空时无法投递。实验授权见 code/next.sh。
+
+### 实验、评估与发布
+
+- [会话回放](reports/w3/session-replay.md) · [跨用户隔离](reports/w3/cross-session-isolation.md) · [双后端核验](reports/w6/dual.md) · [事故演练](reports/w8/incident.md)
+- `python3 code/fixtures/freeze.py` 从合成执行记录生成按内容寻址的新样本文件。审阅后修改 code/fixtures/current 指针。四条来源记录用已观测参数作基线，36 条边界夹具直接验证下游。使用 `sh code/regression.sh exercise` 复验。默认规则检查查询字段与金额。退出码 0 放行、10 规则退化、20 评估错误。按样本数限制预算，串行执行。中断可用相同配置续跑，切换 REPORT_DIR 可强制重算。
+- 当前回归对四条历史来源样本逐条重放四轮会话，其余 36 条用例直接验证营销查询服务，不重新运行全链路模型。Judge 仅有格式校验和失败注入，尚无人工标注或真实模型校准。工作流仅定义门禁与打包，不自动发布到生产。
+- 生产隔离、留存、审计与真实告警还需在目标环境验证。仅用于隔离开发集群，禁止公开访问。

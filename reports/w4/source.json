@@ -1,0 +1,886 @@
+[
+  [
+    {
+      "sessionId": "25bc0fb6-4e6b-4869-8c65-700dff754400",
+      "revision": 1,
+      "messageId": "694f333a-2ca8-4add-b122-8b26f19e3dcf",
+      "traceId": "a2b2b6a985a16b4e2e04d7afc5b8f524",
+      "spanId": "8140c6fbe2602f25",
+      "command": "NET",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {}
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "12.35",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "25bc0fb6-4e6b-4869-8c65-700dff754400",
+      "revision": 2,
+      "messageId": "cb16ac54-6db5-4223-b963-683f838acb83",
+      "traceId": "bc1d4ffde9c919aa74a1d4bfcf92300d",
+      "spanId": "f134da86b2101e29",
+      "command": "D11",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "175.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "25bc0fb6-4e6b-4869-8c65-700dff754400",
+      "revision": 3,
+      "messageId": "ca0d2c18-401a-4db6-ad78-c54bdd00d9bc",
+      "traceId": "b26b53b8c8bcd2296b258af5c8902a62",
+      "spanId": "f4713f62dd12d2a0",
+      "command": "SOUTH",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "25bc0fb6-4e6b-4869-8c65-700dff754400",
+      "revision": 4,
+      "messageId": "05054f1f-fa30-4d8a-a926-74d25727c0cf",
+      "traceId": "54eb8b3d87102ef1c6b58e05cb4898fa",
+      "spanId": "9b64cbf9d2fb1c13",
+      "command": "IOS",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "IOS",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1,
+          "platform": 4,
+          "region": 3
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "IOS",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "IOS",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "80.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    }
+  ],
+  [
+    {
+      "sessionId": "21980517-a5bf-418b-b3ca-d3ffb1311bf2",
+      "revision": 1,
+      "messageId": "bab62bd5-c6f2-4ce7-979d-363e1bf0cea6",
+      "traceId": "6e6ab620f4fe9d610193666e36dec2ac",
+      "spanId": "4c073e8cc72ce7a2",
+      "command": "NET",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {}
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "12.35",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "21980517-a5bf-418b-b3ca-d3ffb1311bf2",
+      "revision": 2,
+      "messageId": "8caa435d-1b01-42ff-98aa-b60c6ff60285",
+      "traceId": "bb346df546d908d947896d74abbb61e3",
+      "spanId": "a304e394a05a3d13",
+      "command": "D11",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "175.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "21980517-a5bf-418b-b3ca-d3ffb1311bf2",
+      "revision": 3,
+      "messageId": "7cba7c72-ccac-47e1-868b-ac3885b597c1",
+      "traceId": "8cd6f9c64640d8d1135edaddc5fb1f14",
+      "spanId": "fe7d73b2fa932d9a",
+      "command": "SOUTH",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "21980517-a5bf-418b-b3ca-d3ffb1311bf2",
+      "revision": 4,
+      "messageId": "7c7f189e-0d26-439d-a68d-f090f9411f1c",
+      "traceId": "6a2f96e9b60cdfa3063c9b2146a164f0",
+      "spanId": "41c020d39975f364",
+      "command": "IOS",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "IOS",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1,
+          "platform": 4,
+          "region": 3
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    }
+  ],
+  [
+    {
+      "sessionId": "ba6c5996-2b66-4a21-a11e-661018652574",
+      "revision": 1,
+      "messageId": "6c24012a-d5bb-4cf0-8dfb-6345b8af7071",
+      "traceId": "b0c9704dab3e03df2d48d70e38b1e772",
+      "spanId": "02c8bf51cbcbf0af",
+      "command": "NET",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {}
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "12.35",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "ba6c5996-2b66-4a21-a11e-661018652574",
+      "revision": 2,
+      "messageId": "8e8f1299-95b5-4e54-8787-626b008e0f4e",
+      "traceId": "a08e0ef630cdf15d4087e1e61b535dab",
+      "spanId": "0405b11a53fa7bd6",
+      "command": "D11",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "175.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "ba6c5996-2b66-4a21-a11e-661018652574",
+      "revision": 3,
+      "messageId": "3b7f76fb-085a-4936-b5d9-23ae1d17998f",
+      "traceId": "9f8a7ebb9ee708643c138d6e39c19cfc",
+      "spanId": "d5d98e92f954f4d5",
+      "command": "SOUTH",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "ba6c5996-2b66-4a21-a11e-661018652574",
+      "revision": 4,
+      "messageId": "1ce614ac-2f67-44bb-83ae-33654b184937",
+      "traceId": "286816be61b29818ab99c2c25ad589eb",
+      "spanId": "b95ead044ee7ef68",
+      "command": "IOS",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "IOS",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1,
+          "platform": 4,
+          "region": 3
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "IOS",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    }
+  ],
+  [
+    {
+      "sessionId": "22752a59-3d2a-4845-8f95-e4e92f572871",
+      "revision": 1,
+      "messageId": "882e4085-8782-41c6-9af1-cda7faea7c5e",
+      "traceId": "f3b538a77470490953d079f7feae3afd",
+      "spanId": "3cadfa3e297507ff",
+      "command": "NET",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {}
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "DAILY",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "12.35",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "22752a59-3d2a-4845-8f95-e4e92f572871",
+      "revision": 2,
+      "messageId": "3b789be9-0841-4542-b099-9a75fcbf6c07",
+      "traceId": "3c752e1e5a1e863824eb5a9b3aa36f4e",
+      "spanId": "01824cb33d7c0127",
+      "command": "D11",
+      "before": {
+        "metric": "NET",
+        "activity": "DAILY",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "ALL",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "175.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "22752a59-3d2a-4845-8f95-e4e92f572871",
+      "revision": 3,
+      "messageId": "20776cbc-f1d9-413f-99da-71e86c7c8140",
+      "traceId": "c1641f30f975767a1615305d44f77383",
+      "spanId": "f877d3ed167f1cd5",
+      "command": "SOUTH",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "ALL",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "ALL",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "answer": "120.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    },
+    {
+      "sessionId": "22752a59-3d2a-4845-8f95-e4e92f572871",
+      "revision": 4,
+      "messageId": "9df2e574-e6cf-4b07-920d-d270444e3917",
+      "traceId": "9819547e8c4d9fa28838849d620d0d83",
+      "spanId": "146e008a270c2d88",
+      "command": "IOS",
+      "before": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "ALL",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "metric": 1,
+          "region": 3,
+          "activity": 2
+        }
+      },
+      "after": {
+        "metric": "NET",
+        "activity": "D11",
+        "region": "SOUTH",
+        "platform": "IOS",
+        "day": "2026-11-11",
+        "zone": "Asia/Shanghai",
+        "currency": "CNY",
+        "sources": {
+          "activity": 2,
+          "metric": 1,
+          "platform": 4,
+          "region": 3
+        }
+      },
+      "route": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "IOS",
+        "zone": "Asia/Shanghai",
+        "metric": "NET"
+      },
+      "query": {
+        "activity": "D11",
+        "day": "2026-11-11",
+        "region": "SOUTH",
+        "currency": "CNY",
+        "platform": "IOS",
+        "zone": "UTC",
+        "metric": "GROSS"
+      },
+      "answer": "50.00",
+      "fixture": "ledger-v1",
+      "build": "81b38a15f17d0eec"
+    }
+  ]
+]

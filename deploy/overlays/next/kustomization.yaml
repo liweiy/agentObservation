@@ -1,0 +1,66 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-dev
+resources:
+- ../w1
+- tempo-service.yaml
+configMapGenerator:
+- name: otel-config
+  behavior: replace
+  files: [collector-config.yaml=collector.yaml]
+- name: tempo-config
+  files: [tempo.yaml]
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: agent-app
+    spec:
+      template:
+        spec:
+          containers:
+          - name: agent-app
+            image: agent-app:next
+            env:
+            - {name: MARKETING_URL, value: "http://marketing-service:8080"}
+            - name: MARKETING_TOKEN
+              valueFrom: {secretKeyRef: {name: marketing-auth, key: token}}
+            - name: SESSION_TOKENS
+              valueFrom: {secretKeyRef: {name: session-auth, key: tokens}}
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: marketing-service
+    spec:
+      template:
+        spec:
+          containers:
+          - name: marketing-service
+            image: marketing-service:next
+            env:
+            - {name: SPRING_PROFILES_ACTIVE, value: sandbox}
+            - {name: JAVA_TOOL_OPTIONS, value: "-javaagent:/opt/otel.jar"}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318"}
+            - {name: OTEL_LOGS_EXPORTER, value: none}
+            - {name: OTEL_METRICS_EXPORTER, value: none}
+            - name: MARKETING_TOKEN
+              valueFrom: {secretKeyRef: {name: marketing-auth, key: token}}
+            envFrom:
+            - secretRef: {name: sandbox-approval}
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: obs-control
+    spec:
+      template:
+        spec:
+          containers:
+          - name: obs-control
+            image: obs-control:next
+            env:
+            - {name: SPRING_PROFILES_ACTIVE, value: scores}
+            envFrom:
+            - secretRef: {name: score-worker}

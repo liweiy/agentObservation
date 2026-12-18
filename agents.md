@@ -7,7 +7,7 @@
 - code/ 是 Maven 聚合工程，使用 Java 21，公共依赖版本在父 POM 或 BOM 管理。
 - agent-app 负责对话、检索和模型编排。通过 ModelPort 隔离模型实现。demo 仅使用合成数据。
 - telemetry-lib 负责 OpenTelemetry 埋点与属性策略，保持普通 Java 库，避免引入 Spring Boot 服务依赖。
-- obs-control 管理数据集、反馈与评估运行。eval-worker 负责评估和回归任务。marketing-service 负责营销查询与沙箱操作。当前这三个模块仅有服务入口和管理端点。
+- obs-control 管理数据集、反馈与评估运行。eval-worker 负责评估和回归任务。marketing-service 负责营销查询与沙箱操作。当前 scores、sandbox 与 regression 分别用于反馈投递、模拟查询与审批、离线门禁。详见 README。
 - deploy/base 存放共享 K8s 清单，deploy/overlays/<环境> 存放环境差异。后续 Helm values 和 Collector 配置也放在 deploy/ 下。
 - step/ 是需求图片，AI规划方案/ 是参考材料。保留原始资料。
 

@@ -37,7 +37,7 @@ class TurnController {
     EvidenceStore.Message message(@PathVariable UUID id) {
         if (!(model instanceof DemoModel)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         var row = store.find(id);
-        if (row == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (row == null || "ledger-v1".equals(row.chunkIds())) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return row;
     }
 

@@ -14,3 +14,16 @@ verify:
 .PHONY: demo-w2
 demo-w2: verify otel-w1
 	sh code/w2.sh
+
+.PHONY: demo-next regression
+demo-next: verify otel-w1
+	kubectl kustomize deploy/overlays/next >/dev/null
+	sh deploy/local/up.sh
+	docker compose -f deploy/local/compose.yaml -f deploy/overlays/next/local.yaml up -d tempo collector
+	sh code/next.sh
+	python3 code/dual.py
+	sh code/regression.sh exercise
+
+regression:
+	mvn -B -f code/pom.xml verify
+	sh code/regression.sh exercise

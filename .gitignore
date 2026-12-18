@@ -10,3 +10,5 @@
 *.pem
 *.key
 deploy/**/secret.local.yaml
+
+reports/w9/*/
