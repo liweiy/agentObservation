@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agent-dev
+resources:
+- ../next
+- podmonitor.yaml
+configMapGenerator:
+- name: otel-config
+  behavior: replace
+  files: [collector-config.yaml=collector.yaml]
+patches:
+- patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: otel-collector
+    spec:
+      template:
+        spec:
+          containers:
+          - name: collector
+            ports:
+            - {name: self-metrics, containerPort: 8888}

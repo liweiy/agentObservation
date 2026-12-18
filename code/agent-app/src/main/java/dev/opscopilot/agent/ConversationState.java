@@ -3,6 +3,7 @@ package dev.opscopilot.agent;
 import java.time.*;
 import java.util.*;
 
+/** 固定业务日的不可变条件快照。sources 记录各字段最近一次显式修改的轮次，未出现的字段沿用默认值。 */
 record ConversationState(Metric metric, Activity activity, Region region, Platform platform,
                          LocalDate day, ZoneId zone, Currency currency, Map<String,Integer> sources) {
     enum Metric { NET, GROSS }
@@ -32,6 +33,7 @@ record ConversationState(Metric metric, Activity activity, Region region, Platfo
                 LocalDate.of(2026,11,11),ZoneId.of("Asia/Shanghai"),Currency.getInstance("CNY"),Map.of());
     }
     ConversationState apply(Command cmd,int turn) {
+        // 复制来源映射以保留修改前的快照，清空平台也要记为一次明确修改。
         var src = new TreeMap<>(sources);
         String slot = switch (cmd) {
             case NET,GROSS -> "metric";

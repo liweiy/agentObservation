@@ -1,6 +1,7 @@
 """Create a new immutable synthetic snapshot. No feedback text is imported."""
 import hashlib,json,sys
 from pathlib import Path
+# 只冻结合成结构字段。待审反馈和用户备注不属于入库输入。
 source=json.loads(Path('reports/w4/source.json').read_text())
 samples=[]
 for group in source:

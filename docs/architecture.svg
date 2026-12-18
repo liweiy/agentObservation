@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="740" viewBox="0 0 1140 740" role="img" aria-labelledby="title desc">
+ <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#456581"/></marker></defs>
+ <rect width="1140" height="740" rx="18" fill="#f6f9fc"/>
+ <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">01   系统架构</title><desc id="desc">实线表示请求或数据流，虚线表示遥测。端口按本机常驻调试模式标注。</desc>
+<text x="38" y="50" fill="#173653" text-anchor="start" font-size="28" font-weight="650">01   系统架构</text>
+<text x="38" y="82" fill="#173653" text-anchor="start" font-size="16" font-weight="400">实线表示请求或数据流，虚线表示遥测。端口按本机常驻调试模式标注。</text>
+<rect x="35" y="127" width="215" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="142.5" y="159" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">客户端</text>
+<text x="142.5" y="186" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">curl / session-demo.py</text>
+<rect x="338" y="127" width="245" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="460.5" y="159" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">agent-app · 19080</text>
+<text x="460.5" y="186" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">问答、会话、反馈</text>
+<rect x="755" y="127" width="350" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="930.0" y="159" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">marketing-service · 19083</text>
+<text x="930.0" y="186" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">只读账本查询与独立审批沙箱</text>
+<path d="M250 167 H338" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<path d="M583 167 H755" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="670" y="151" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">HTTP / 传播上下文</text>
+<rect x="35" y="287" width="215" height="80" rx="12" fill="#fff0db" stroke="#945015"/>
+<text x="142.5" y="319" fill="#945015" text-anchor="middle" font-size="19" font-weight="650">模型适配器</text>
+<text x="142.5" y="346" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">demo 桩 / live HTTPS</text>
+<path d="M338 185 H295 V327 H250" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="338" y="287" width="245" height="80" rx="12" fill="#dff6ef" stroke="#136653"/>
+<text x="460.5" y="319" fill="#136653" text-anchor="middle" font-size="19" font-weight="650">业务 PostgreSQL</text>
+<text x="460.5" y="346" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">消息、会话、账本、发件箱</text>
+<path d="M415 207 V287" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="456" y="252" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">JDBC</text>
+<rect x="338" y="447" width="245" height="80" rx="12" fill="#dff6ef" stroke="#136653"/>
+<text x="460.5" y="479" fill="#136653" text-anchor="middle" font-size="19" font-weight="650">obs-control · 19081</text>
+<text x="460.5" y="506" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">轮询待投递评分</text>
+<path d="M445 367 V447" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="502" y="411" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">反馈事件</text>
+<rect x="755" y="287" width="350" height="80" rx="12" fill="#eeeaff" stroke="#594096"/>
+<text x="930.0" y="319" fill="#594096" text-anchor="middle" font-size="19" font-weight="650">OTel Collector · 14318</text>
+<text x="930.0" y="346" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">OTLP HTTP 接收与批量导出</text>
+<path d="M550 207 V246 H800 V287" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<path d="M950 207 V287" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<rect x="755" y="447" width="350" height="80" rx="12" fill="#eeeaff" stroke="#594096"/>
+<text x="930.0" y="479" fill="#594096" text-anchor="middle" font-size="19" font-weight="650">Langfuse · 13000</text>
+<text x="930.0" y="506" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">Web / Worker / Session / Score</text>
+<path d="M845 367 V447" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<path d="M583 487 H755" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="668" y="471" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">Score API</text>
+<rect x="35" y="447" width="215" height="80" rx="12" fill="#fff0db" stroke="#945015"/>
+<text x="142.5" y="479" fill="#945015" text-anchor="middle" font-size="19" font-weight="650">eval-worker CLI</text>
+<text x="142.5" y="506" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">独立回归任务</text>
+<path d="M142 447 V412 H276 V110 H458 V127" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="118" y="401" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">重放会话</text>
+<rect x="35" y="606" width="215" height="80" rx="12" fill="#fff0db" stroke="#945015"/>
+<text x="142.5" y="638" fill="#945015" text-anchor="middle" font-size="19" font-weight="650">reports/w9</text>
+<text x="142.5" y="665" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">门禁报告与断点</text>
+<path d="M142 527 V606" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="338" y="606" width="478" height="80" rx="12" fill="#dff6ef" stroke="#136653"/>
+<text x="577.0" y="638" fill="#136653" text-anchor="middle" font-size="19" font-weight="650">Langfuse 专用存储</text>
+<text x="577.0" y="665" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">PostgreSQL · Redis · ClickHouse · MinIO</text>
+<path d="M840 527 V565 H685 V606" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="869" y="606" width="236" height="80" rx="12" fill="#eeeaff" stroke="#594096"/>
+<text x="987.0" y="638" fill="#594096" text-anchor="middle" font-size="19" font-weight="650">Tempo · 13200</text>
+<text x="987.0" y="665" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">按 Trace ID 查询</text>
+<path d="M1050 367 V402 H1121 V646 H1105" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<text x="36" y="718" fill="#173653" text-anchor="start" font-size="15" font-weight="400">回归另起本地进程。单轮问答使用模型适配器，多轮会话直接调用只读查询。</text>
+</g></svg>

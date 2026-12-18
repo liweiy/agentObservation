@@ -6,6 +6,7 @@ tmp=$(mktemp -d)
 echo "logs: $tmp"
 pids=""
 db=""
+# 只清理本次脚本创建的进程与临时数据库，保留共享的观测后端。
 cleanup() {
   for pid in $pids; do kill "$pid" 2>/dev/null || true; done
   if [ -n "$db" ]; then docker stop "$db" >/dev/null; fi
@@ -48,6 +49,7 @@ ready app 19080
 ready marketing 19083
 auth=$(sed -n "s/^LF_AUTH='\(.*\)'$/\1/p" deploy/local/.env)
 test -n "$auth"
+# 等 agent-app 的 Flyway 建表完成再授权。评分进程不能修改原始反馈。
 workerpass=$(token)
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres <<SQL
 CREATE USER score_worker PASSWORD '$workerpass';
@@ -58,4 +60,14 @@ LF_AUTH="$auth" LF_BASE=http://127.0.0.1:13000 SCORE_DB_URL="$url" SCORE_DB_USER
 java -jar code/obs-control/target/obs-control.jar --spring.profiles.active=scores --server.port=19081 --server.address=127.0.0.1 >"$tmp/scores.log" 2>&1 &
 pids="$pids $!"
 ready scores 19081
+# 手动调试模式不注入请求，凭据保存在权限 0600 的临时文件中。
+if [ "${1:-}" = serve ]; then
+  printf 'SESSION_TOKEN=%s\n' "$user1" > "$tmp/client.env"
+  echo "READY http://127.0.0.1:19080 — client.env in $tmp"
+  trap 'exit 0' INT TERM
+  while :; do
+    for service in $pids; do kill -0 "$service" || exit 1; done
+    sleep 2
+  done
+fi
 USER_ONE="$user1" USER_TWO="$user2" APPROVER="$approver" OPERATOR="$operator" python3 -u code/next.py

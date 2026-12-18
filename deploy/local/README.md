@@ -1,10 +1,12 @@
 # 本机 Langfuse 验收
 
+> [从空机器部署与停机备份](../../docs/部署手册.md)。以下为分阶段参考。
+
 从项目根目录执行。需 Docker Compose v2+、Java 21、Maven、Python 3、OpenSSL、curl、kubectl 和 shasum。
 
 ```sh
 make verify && make otel-w1
-sh deploy/local/up.sh
+make local-up
 sh deploy/local/verify.sh
 ```
 
@@ -21,4 +23,4 @@ java -javaagent:code/target/otel/opentelemetry-javaagent-2.15.0.jar \
   -jar code/agent-app/target/agent-app.jar --spring.profiles.active=demo --server.address=127.0.0.1
 ```
 
-本地服务使用 ops-w1 Compose 项目，与已有 k3d 隔离。通过 docker compose -f deploy/local/compose.yaml ps 检查状态。完成实验后运行 docker compose -f deploy/local/compose.yaml stop 释放资源，再执行 up.sh 恢复。保留数据卷和 .env。Collector 复用 deploy/overlays/w1/collector-config.yaml，Langfuse API 凭据不进入 Java 应用。
+本地服务使用 ops-w1 Compose 项目，与已有 k3d 隔离。使用部署手册中的 ops_compose ps 和 ops_compose stop 管理双后端。保留数据卷和 .env。单后端使用 w1 配置，双后端使用 next 配置。评分进程使用 Langfuse API 凭据，agent-app 不持有。

@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 
+/** 单轮退款问答的 HTTP 边界。同步请求用 HTTP 状态表达故障，SSE 开始后由终止事件表达结果。 */
 @Profile({"demo", "live"})
 @RestController
 class TurnController {
@@ -46,6 +47,7 @@ class TurnController {
         var scenario = request.scenario() == null ? ModelPort.Scenario.NORMAL : request.scenario();
         if ((request.experiment() != null || scenario != ModelPort.Scenario.NORMAL) && !(model instanceof DemoModel))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        // meta 先返回消息标识，后续 delta 按序到达，客户端只在 done 后视为正常完成。
         if (request.stream()) {
             response.setContentType("text/event-stream;charset=UTF-8");
             response.setHeader("Cache-Control", "no-store");

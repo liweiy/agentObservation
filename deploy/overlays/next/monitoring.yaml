@@ -1,0 +1,16 @@
+# 单独应用。Prometheus Operator 的 CRD 必须先安装。
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: ops-applications
+  namespace: agent-dev
+  labels:
+    release: ops-monitor
+spec:
+  selector:
+    matchExpressions:
+    - {key: app, operator: In, values: [agent-app, marketing-service, obs-control, eval-worker]}
+  podMetricsEndpoints:
+  - port: http
+    path: /actuator/prometheus
+    interval: 15s

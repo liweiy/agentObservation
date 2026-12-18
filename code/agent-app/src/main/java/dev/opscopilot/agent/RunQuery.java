@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.*;
 
+/** 演示环境查询账本。先取最新 500 行再做精确匹配，不适合作为全量统计或生产多租户接口。 */
 @RestController
 @Profile("demo & !live")
 class RunQuery {

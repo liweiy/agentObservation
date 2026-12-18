@@ -1,5 +1,7 @@
 # W1 隔离集群实验
 
+> [完整 next 部署路径](../../../docs/Kubernetes.md)。以下为分阶段参考。
+
 沿用 dev 的四个服务镜像，先按照根 README 构建并导入，再覆盖 agent-app。需要默认 StorageClass 和独立命名空间。应用未鉴权，禁止暴露到公网。
 
 ## Langfuse

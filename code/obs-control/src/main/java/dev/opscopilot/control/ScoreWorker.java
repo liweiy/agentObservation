@@ -11,6 +11,7 @@ import java.net.http.*;
 import java.time.*;
 import java.util.*;
 
+/** 从业务发件箱异步投递评分。数据库更新与远端 HTTP 不在同一事务中，重试复用事件 ID 以吸收重复提交。 */
 @Component
 @Profile("scores")
 @EnableScheduling
@@ -32,12 +33,14 @@ class ScoreWorker {
                 ORDER BY ordinal LIMIT 20
                 """).query(Item.class).list();
         for(var item:items) {
+            // 以旧 attempts 为乐观锁。先写下一次可见时间，进程中断后由其他实例接手。
             int claimed=db.sql("""
                     UPDATE score_outbox SET attempts=attempts+1,due_at=?
                     WHERE event_id=? AND attempts=? AND delivered_at IS NULL
                     """).params(OffsetDateTime.now().plusSeconds(10L<<item.attempts()),item.eventId(),item.attempts()).update();
             if(claimed==0) continue;
             try {
+                // 仅传数值和目标 Trace。用户备注留在业务库，不能随评分外发。
                 var body=Map.of("id",item.eventId(),"name","user-feedback","traceId",item.traceId(),
                         "value",item.vote(),"dataType","NUMERIC","metadata",Map.of("source","user"));
                 var req=HttpRequest.newBuilder(URI.create(base+"/api/public/scores")).timeout(Duration.ofSeconds(6))

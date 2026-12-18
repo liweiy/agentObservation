@@ -29,6 +29,7 @@ def flow(fault='NONE',key=user,platform='iOS'):
 def save(name,data):
     Path('reports/'+name).write_text(data+'\n')
 def link(t): return '[Trace](http://localhost:13000/project/agent-w1/traces/'+t['traceId']+')'
+# 相同指令只改变故障位置。第四轮金额相同也可能来自不同的参数丢失点。
 good=flow()
 print('four turns', [t['answer'] for t in good])
 assert [t['answer'] for t in good]==['12.35','175.00','120.00','80.00']

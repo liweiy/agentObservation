@@ -24,6 +24,7 @@ done
 evaluate() {
   java -jar code/eval-worker/target/eval-worker.jar regression "$file" "$dir" "$1" "$2"
 }
+# 负向演练的成功条件是收到指定的非零退出码，最后仍须通过正常候选。
 if [ "${1:-}" = exercise ]; then
   for spec in '40 broken 10' '1 fixed 20' '40 judge-failure 20'; do
     set -- $spec

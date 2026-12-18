@@ -16,10 +16,16 @@ demo-w2: verify otel-w1
 	sh code/w2.sh
 
 .PHONY: demo-next regression
-demo-next: verify otel-w1
+# 一次启动完整 Compose 拓扑，避免先恢复单后端配置再重建 Collector。
+.PHONY: local-up local-serve
+local-up:
+	sh deploy/local/up.sh dual
+
+local-serve: verify otel-w1 local-up
+	sh code/next.sh serve
+
+demo-next: verify otel-w1 local-up
 	kubectl kustomize deploy/overlays/next >/dev/null
-	sh deploy/local/up.sh
-	docker compose -f deploy/local/compose.yaml -f deploy/overlays/next/local.yaml up -d tempo collector
 	sh code/next.sh
 	python3 code/dual.py
 	sh code/regression.sh exercise

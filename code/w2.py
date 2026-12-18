@@ -69,6 +69,7 @@ def pct(values, p):
 def config(row):
     return {k:v for k,v in row['metadata'].items() if k not in ('run_id','arm','prompt_version','prompt_hash')}
 
+# 远端异步入库，尚未出现的 Trace 继续轮询。断点回查不生成新请求。
 pending = set(rows)
 deadline = time.monotonic()+360
 while pending and time.monotonic()<deadline:

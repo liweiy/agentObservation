@@ -9,6 +9,7 @@ import java.security.*;
 import java.time.Duration;
 import java.util.*;
 
+/** 确定性回归执行器。四个来源样本重放真实会话接口，边界样本直接调用营销查询。任何无效运行都不能放行。 */
 public final class Regression {
     static final ObjectMapper JSON=new ObjectMapper();
     static final Set<String> KEYS=Set.of("metric","activity","region","platform","currency","day","zone");
@@ -31,6 +32,7 @@ public final class Regression {
     }
 
     static Dataset load(Path file) throws Exception {
+        // 快照文件名绑定内容摘要。更改样本需要新文件，不能就地覆盖旧基线。
         var bytes=Files.readAllBytes(file);
         if(!file.getFileName().toString().equals(hash(bytes)+".json")) throw new IllegalArgumentException("snapshot changed");
         var data=JSON.readValue(bytes,Dataset.class);
@@ -96,6 +98,7 @@ public final class Regression {
         var candidate=Map.of("fixture",dataset.fixture(),"build",version,"mapping","typed");
         oneChange(base,candidate);
         if(!Set.of("fixed","broken","judge-failure").contains(mode)) throw new IllegalArgumentException("mode");
+        // 缓存按快照、构建、模式与规则版本隔离。同一配置可从已经完成的样本继续。
         var run=hash((file.getFileName()+":"+version+":"+mode+":rules-v1").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         Path cache=dir.resolve(run);
         Files.createDirectories(cache);
@@ -113,6 +116,7 @@ public final class Regression {
             Actual actual;
             if(Files.exists(checkpoint)) actual=JSON.readValue(Files.readAllBytes(checkpoint),Actual.class);
             else {
+                // 历史来源样本必须经过 Agent 重新生成参数，不可直接发送期望值来验证 Agent。
                 if(sample.sourceTrace()!=null) actual=replay(client,broken);
                 else {
                 var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:19083/internal/query"))
@@ -125,6 +129,7 @@ public final class Regression {
                 }
                 var tmp=Files.createTempFile(cache,"pending",".txt");
                 Files.write(tmp,JSON.writeValueAsBytes(actual));
+                // 成功写完后才原子发布，避免下次启动把中断写入当作完整结果。
                 Files.move(tmp,checkpoint,StandardCopyOption.ATOMIC_MOVE);
             }
             String value=actual.amount();

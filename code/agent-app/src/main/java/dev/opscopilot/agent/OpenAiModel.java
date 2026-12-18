@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 
+/** 以 Spring AI Prompt 构造 OpenAI 兼容的 HTTPS Chat Completions 请求。上游异常转换为有限类型，避免把原文写入遥测。 */
 @Component
 @Profile("live")
 class OpenAiModel implements ModelPort {
@@ -62,6 +63,7 @@ class OpenAiModel implements ModelPort {
                 try (var body = streamed.body()) {
                     if (streamed.statusCode()!=200) throw new UpstreamFailure();
                     var expired = new AtomicBoolean();
+                    // 收到响应头后，读取响应体仍可能阻塞。单独限制整个流的读取时间，结束后中断守护线程。
                     var guard = Thread.startVirtualThread(() -> {
                         try {
                             Thread.sleep(12000);
@@ -112,6 +114,7 @@ class OpenAiModel implements ModelPort {
             var event = json.readTree(data);
             if (event.has("error")) throw new UpstreamFailure();
             actual = event.path("model").asText(actual);
+            // 最终 usage 块可能只带用量，choices 为空。保留此前累积的正文与结束原因。
             if (event.hasNonNull("usage")) usage = event.get("usage");
             var choice = event.path("choices").path(0);
             finish = choice.path("finish_reason").asText(finish);

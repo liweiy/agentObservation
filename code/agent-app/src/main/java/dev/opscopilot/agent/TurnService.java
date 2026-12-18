@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 
 import static dev.opscopilot.telemetry.SpanRecorder.observe;
 
+/** 组织单轮检索、提示词、模型调用和证据落库。运行状态只存放在本次调用，避免并发请求共享账本。 */
 @Service
 @Profile({"demo", "live"})
 class TurnService {
@@ -79,6 +80,7 @@ class TurnService {
         fields.put("params_hash",digest("temperature=0;stream="+(stream!=null)));
         fields.put("build_version",build);
         fields.put("environment",environment);
+        // 在创建根业务 Span 前冻结版本和实验组。后续子 Span 从 OTel Context 读取同一份属性。
         var context = new RunContext(fields);
         return SpanRecorder.run(context, () -> {
             var book = ledger.begin(context);
@@ -93,6 +95,7 @@ class TurnService {
             try {
                 if (stream!=null) stream.begin(id,run);
                 String query = scenario == ModelPort.Scenario.EMPTY_EVIDENCE ? "" : question;
+                // 加入 run ID 限定单轮去重范围。跨请求相同问题不会共享可追踪指纹。
                 String key = digest(run + "|" + query.strip() + "|" + fields.get("kb_snapshot_id") + fields.get("retrieval_hash"));
                 java.util.function.Supplier<List<EvidenceStore.Hit>> search = () -> observe("retrieval.search",
                         () -> book.measure("retrieval.search",key,() -> store.search(query)));
@@ -125,6 +128,7 @@ class TurnService {
                 outcome = "cancelled";
                 throw disconnected;
             } finally {
+                // 放在 finally 中，失败和客户端断连也应留下索引。消息与账本分开提交，排障时需分别查询。
                 var row = new EvidenceStore.Message(id, run, trace, outcome, String.join(",", ids));
                 root.setAttribute("app.outcome", outcome);
                 metrics.counter("agent.turns", "outcome", outcome).increment();
@@ -148,6 +152,7 @@ class TurnService {
                         if (stream == null || !(model instanceof OpenAiModel live)) return model.chat(prompt, scenario, attempt);
                         long before = System.nanoTime();
                         return live.call(prompt,chunk -> {
+                            // TTFT 从本次物理调用开始，账本的首次输出从整个请求开始，两个时间不能直接混用。
                             if (book.firstOutput == null) {
                                 long now = System.nanoTime();
                                 book.firstOutput = (now-book.start)/1000;
@@ -165,6 +170,7 @@ class TurnService {
                     return reply.text();
                 });
             } catch (ModelPort.InvalidResponse invalid) {
+                // 只有未输出的格式错误允许再试一次，避免已推送的文本在客户端重复出现。
                 if (attempt >= 2 || book.firstOutput != null) throw invalid;
             }
         }

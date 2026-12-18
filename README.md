@@ -2,6 +2,16 @@
 
 Java 21、Spring Boot 3.5.14、Spring AI 1.1.7、OpenTelemetry API、Micrometer Prometheus。参见 [工程指南](AI规划方案/AI-Agent可观测工程实施指南.md) 和 [协作约定](agents.md)。
 
+## 从这里开始
+
+**[项目说明书与架构图](docs/项目说明书.md)** · [外部依赖与部署](docs/部署手册.md) · [源码及 API](docs/源码导读.md) · [Kubernetes 与监控](docs/Kubernetes.md) · [验收排障](docs/验收与排障.md)
+
+- 想自己调用完整接口，准备好 Java 21、Maven 和 Docker 等[前置工具](docs/部署手册.md)后运行 `make local-serve`，保持终端开启。业务端口 19080，Langfuse 13000，Tempo 13200。参见说明书第 1 节。
+- 想自动生成演练报告，先停止常驻业务进程，再运行 `make demo-next`。两种模式共用端口，退出会移除临时业务库。
+- 只想在本机运行退款问答，可直接使用下方最小配置，端口 8088，无需 Docker。
+
+![整体流程图](docs/flow.svg)
+
 ## 本地运行
 
 在项目根目录执行，首次使用 Wrapper 需下载 Maven 3.9.9。已有 Maven 3.9.x 可直接执行 mvn -f code/pom.xml clean verify。
@@ -27,7 +37,7 @@ curl -fsS http://127.0.0.1:8088/actuator/prometheus | grep agent_turns_total
 | marketing-service | 8083 | 只读查询与审批沙箱 |
 | telemetry-lib | 无 | 同步 Span 封装 |
 
-其他服务用 java -jar code/模块名/target/模块名.jar 单独启动。四个服务均暴露 Actuator 健康探针与 Prometheus 端点。默认未启用 demo。W1 提供 PostgreSQL、OpenAI 兼容接口和 OTLP 配置。接口未鉴权，仅限隔离环境。
+其他服务用 java -jar code/模块名/target/模块名.jar 单独启动。四个服务均暴露 Actuator 健康探针与 Prometheus 端点。默认未启用 demo。W1 提供 PostgreSQL、OpenAI 兼容接口和 OTLP 配置。单轮演示接口未鉴权，会话和沙箱接口需要相应令牌，仅限隔离环境。
 
 ## 本地 kind 部署
 
@@ -71,7 +81,7 @@ live 模式使用 DB_URL（JDBC）、DB_USER、DB_PASSWORD、MODEL_ENDPOINT（�
 
 ## 第二周 · 提示词对照
 
-启动 [本地 Langfuse](deploy/local/README.md) 后执行 `make demo-w2`。需 Python 3.9+。脚本在 127.0.0.1:18988 启动临时 demo 服务，交替执行 20 对请求和 4 条诊断请求，按 Trace ID 回查 Langfuse 并更新 [对照报告](reports/w2/prompt-experiment.md)、[重复分析](reports/w2/repeated-calls.md) 和 reports/w2/ledger.json。重复执行保留 Langfuse 历史，覆盖本地报告。
+通过 make local-up 启动 [本地 Langfuse](deploy/local/README.md) 后执行 `make demo-w2`。需 Python 3.9+。脚本在 127.0.0.1:18988 启动临时 demo 服务，交替执行 20 对请求和 4 条诊断请求，按 Trace ID 回查 Langfuse 并更新 [对照报告](reports/w2/prompt-experiment.md)、[重复分析](reports/w2/repeated-calls.md) 和 reports/w2/ledger.json。重复执行保留 Langfuse 历史，覆盖本地报告。
 
 常驻 demo 可通过以下命令验证组合筛选。live 禁用实验参数与查询入口。设置 PROMPT_VERSION=v2 并重启可切换到候选，回滚使用 v1。新增提示词需同步更新 prompts/refund/manifest.properties。配置 BUILD_VERSION、APP_ENV 标识发布和环境。
 

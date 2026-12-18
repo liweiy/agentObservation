@@ -22,6 +22,7 @@ import java.util.*;
 import static dev.opscopilot.telemetry.SpanRecorder.observe;
 import static dev.opscopilot.agent.ConversationState.Command;
 
+/** 营销会话与反馈 API。用户身份由配置的令牌派生，所有消息读取都要回查会话所有者。仅限隔离演示环境。 */
 @RestController
 @Profile("demo & !live")
 @RequestMapping("/v1")
@@ -91,6 +92,7 @@ class ConversationApi {
     @Transactional
     @PostMapping("/sessions/{id}/turns")
     public Turn turn(@PathVariable UUID id,@RequestHeader("Authorization") String auth,@Valid @RequestBody Input input) {
+        // 锁住当前用户的会话行，先识别重放，再检查版本。开发版在下游查询期间也持锁。
         var session=owned(id,auth,true);
         var cmd=Command.parse(input.text());
         var previous=db.sql("SELECT evidence FROM conversation_turn WHERE session_id=? AND request_id=?")
@@ -113,6 +115,7 @@ class ConversationApi {
         var message=UUID.randomUUID();
         var root=Span.current().setAttribute("app.message_id",message.toString()).setAttribute("app.command",cmd.name());
         var ctx=root.getSpanContext();
+        // route 保存主控交接参数，query 保存子查询实际参数。分别记录才能定位丢参发生在哪一层。
         var route=observe("agent.route",()->{
             var args=new TreeMap<String,String>();
             args.put("activity",after.activity().name());
@@ -183,6 +186,7 @@ class ConversationApi {
     @Transactional
     @PostMapping("/messages/{message}/feedback")
     public Event feedback(@PathVariable UUID message,@RequestHeader("Authorization") String auth,@Valid @RequestBody Feedback f) {
+        // 客户端只提交消息 ID。由服务端提取原始 Trace，防止把评分写到其他人的会话。
         var turn=byMessage(message,auth);
         owned(turn.sessionId(),auth,true);
         if(f.vote()!=1 && f.vote()!=-1) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -193,6 +197,7 @@ class ConversationApi {
             if(!old.get().equals(event)) throw new ResponseStatusException(HttpStatus.CONFLICT);
             return event;
         }
+        // 此插入与 outbox 同事务。远端不可用时，评分任务仍可由独立工作进程重试。
         db.sql("INSERT INTO feedback_event(event_id,message_id,vote,reason,note) VALUES (?,?,?,?,?)")
                 .params(f.eventId(),message,f.vote(),f.reason().name(),f.note()).update();
         db.sql("INSERT INTO score_outbox(event_id,trace_id) VALUES (?,?)").params(f.eventId(),turn.traceId()).update();
@@ -202,6 +207,7 @@ class ConversationApi {
 
     @GetMapping("/feedback/{event}/candidate")
     Map<String,Object> candidate(@PathVariable UUID event,@RequestHeader("Authorization") String auth) {
+        // 只有点踩才能生成待审样本，截断到被投诉轮次，避免把后续纠正信息泄漏给回放。
         var message=db.sql("SELECT message_id FROM feedback_event WHERE event_id=? AND vote=-1")
                 .param(event).query(UUID.class).optional().orElseThrow(ConversationApi::missing);
         var turn=byMessage(message,auth);

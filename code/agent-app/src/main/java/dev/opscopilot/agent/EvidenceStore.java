@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
+/** 合成文档检索与最小消息索引。只保存标识、引用和终态，完整会话证据由 ConversationApi 另存。 */
 @Repository
 class EvidenceStore {
     record Hit(String id, String body, double score) {}
@@ -25,6 +26,7 @@ class EvidenceStore {
                 WHERE active AND snapshot_id = 'kb-v2' ORDER BY chunk_id
                 """).query((rs, row) -> {
             String body = rs.getString("body");
+            // 本夹具用商品和政策两个关键词计分，各占一半。这里没有调用向量数据库。
             double score = List.of("标准版", "专业版", "退款").stream()
                     .filter(t -> question.contains(t) && body.contains(t)).count() / 2.0;
             return new Hit(rs.getString("chunk_id"), body, score);

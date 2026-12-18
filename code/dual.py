@@ -14,6 +14,7 @@ def fetch(url,headers):
     raise RuntimeError(url)
 lf=fetch('http://127.0.0.1:13000/api/public/traces/'+tid,{'Authorization':auth})
 tempo=fetch('http://127.0.0.1:13200/api/traces/'+tid,{'Accept':'application/json'})
+# 两个后端可能使用不同 ID 编码。统一为十六进制后按 ID 对照，不依赖返回顺序。
 observations={s['id']:s for s in lf['observations']}
 rows=[]
 def hexid(value):

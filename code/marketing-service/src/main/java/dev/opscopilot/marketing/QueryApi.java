@@ -13,6 +13,7 @@ import java.util.*;
 
 import static dev.opscopilot.telemetry.SpanRecorder.observe;
 
+/** 按活动、地域、平台和时间区间汇总固定账本。只支持 CNY，不访问真实支付或营销系统。 */
 @RestController
 @Profile("sandbox")
 class QueryApi {
@@ -41,6 +42,7 @@ class QueryApi {
                 || !Set.of("ALL","SOUTH").contains(q.region()) || !Set.of("ALL","ANDROID","IOS").contains(q.platform())
                 || !"CNY".equals(q.currency()) || q.day()==null || q.zone()==null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        // 按当地日期分别取两个零点，再转为 UTC 瞬时值。左闭右开避免跨天重复，兼容夏令时。
         var start=q.day().atStartOfDay(q.zone()).toInstant();
         var end=q.day().plusDays(1).atStartOfDay(q.zone()).toInstant();
         Span.current().setAttribute("app.start",start.toString()).setAttribute("app.end",end.toString())

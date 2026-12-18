@@ -4,6 +4,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+/** 模型适配边界。Reply 的可空用量表示供应商未提供，不能按免费调用统计。Scenario 只用于合成测试。 */
 interface ModelPort {
     enum Scenario { NORMAL, MODEL_TIMEOUT, EMPTY_EVIDENCE, INVALID_JSON_RETRY, REPEAT_SEARCH, SLOW }
     record Reply(String text, String model, Long input, Long output, Long cached, String finish) {}
@@ -21,6 +22,7 @@ class DemoModel implements ModelPort {
 
     public Reply chat(Prompt prompt, Scenario scenario, int attempt) {
         if (scenario == Scenario.MODEL_TIMEOUT) throw new Timeout();
+        // 首次返回有用量但正文无效的结果，以便验证重试时不会漏记第一次费用。
         if (scenario == Scenario.INVALID_JSON_RETRY && attempt == 1)
             return new Reply(null, name(), 24L, 2L, 0L, "invalid_json");
         if (scenario == Scenario.SLOW) java.util.concurrent.locks.LockSupport.parkNanos(130_000_000);

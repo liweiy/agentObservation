@@ -12,6 +12,7 @@ import java.security.*;
 import java.time.*;
 import java.util.*;
 
+/** 模拟发放状态机。操作与审批使用不同密钥，变更由 changeId 关联，每一步各自提交并写审计记录。 */
 @RestController
 @Profile("sandbox")
 @RequestMapping("/internal/grants")
@@ -52,12 +53,14 @@ class GrantApi {
     public Map<String,Object> step(@RequestHeader("Authorization") String auth,@PathVariable UUID id,
                              @PathVariable String action,@RequestBody Map<String,String> body) {
         check(action.equals("approve")?approver:operator,auth);
+        // 锁定计划再检查摘要、状态和过期时间，防止两个执行者并发插入账本。
         var p=db.sql("SELECT * FROM grant_plan WHERE change_id=? FOR UPDATE").param(id).query(Plan.class)
                 .optional().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         if(!p.planHash().equals(body.get("planHash"))) throw conflict();
         String state=p.state();
         if(action.equals("reconcile")) {
             if(!state.equals("executed")&&!state.equals("reconciled")) throw conflict();
+            // 必须核对实际行数。只看到 executed 不能当作到账证明。
             int count=db.sql("SELECT COUNT(*) FROM grant_entry WHERE change_id=?").param(id).query(Integer.class).single();
             if(count!=p.quantity()) throw conflict();
             state="reconciled";

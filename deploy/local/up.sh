@@ -15,5 +15,11 @@ if [ ! -e .env ]; then
     echo "LF_AUTH='Basic $(printf '%s:%s' "$pk" "$sk" | openssl base64 -A)'"
   ) > .env
 fi
-docker compose config -q
-docker compose up -d --wait --wait-timeout 360
+# 路径相对第一份 Compose 文件。双后端模式覆盖 Collector 的配置挂载。
+case "${1:-single}" in
+  dual) set -- -f compose.yaml -f ../overlays/next/local.yaml ;;
+  single) set -- -f compose.yaml ;;
+  *) echo "Usage: sh deploy/local/up.sh [single|dual]" >&2; exit 2 ;;
+esac
+docker compose "$@" config -q
+docker compose "$@" up -d --wait --wait-timeout 360

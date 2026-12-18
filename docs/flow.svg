@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="740" viewBox="0 0 1140 740" role="img" aria-labelledby="title desc">
+ <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#456581"/></marker></defs>
+ <rect width="1140" height="740" rx="18" fill="#f6f9fc"/>
+ <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">02   从一次请求到回归验收</title><desc id="desc">两条在线路径共用观测平台。只有会话消息支持反馈，评分不会自动写入回归集。</desc>
+<text x="38" y="50" fill="#173653" text-anchor="start" font-size="28" font-weight="650">02   从一次请求到回归验收</text>
+<text x="38" y="82" fill="#173653" text-anchor="start" font-size="16" font-weight="400">两条在线路径共用观测平台。只有会话消息支持反馈，评分不会自动写入回归集。</text>
+<rect x="390" y="108" width="360" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="570.0" y="140" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">选择业务入口</text>
+<text x="570.0" y="167" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">合成数据，使用独立调试环境</text>
+<path d="M470 188 V211 H201 V232" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<path d="M670 188 V211 H775 V232" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="35" y="232" width="332" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="201.0" y="264" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">单轮 · POST /chat</text>
+<text x="201.0" y="291" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">加载提示词，检索有效文档</text>
+<rect x="604" y="232" width="342" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="775.0" y="264" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">多轮 · 创建会话并逐轮提交</text>
+<text x="775.0" y="291" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">验证所有权、幂等键与状态版本</text>
+<path d="M201 312 V351" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<path d="M775 312 V351" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="35" y="351" width="332" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="201.0" y="383" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">有依据则生成，缺依据则拒答</text>
+<text x="201.0" y="410" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">格式错误最多重试一次，已输出不重试</text>
+<rect x="604" y="351" width="342" height="80" rx="12" fill="#e3f1ff" stroke="#275f91"/>
+<text x="775.0" y="383" fill="#275f91" text-anchor="middle" font-size="19" font-weight="650">应用补丁并交接查询参数</text>
+<text x="775.0" y="410" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">比较 after → route → query</text>
+<path d="M201 431 V471" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<path d="M775 431 V471" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<rect x="35" y="471" width="332" height="80" rx="12" fill="#dff6ef" stroke="#136653"/>
+<text x="201.0" y="503" fill="#136653" text-anchor="middle" font-size="19" font-weight="650">落库与计量</text>
+<text x="201.0" y="530" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">消息 ID、阶段耗时、用量与成本</text>
+<rect x="604" y="471" width="342" height="80" rx="12" fill="#dff6ef" stroke="#136653"/>
+<text x="775.0" y="503" fill="#136653" text-anchor="middle" font-size="19" font-weight="650">写入轮次，收到反馈后投递评分</text>
+<text x="775.0" y="530" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">从错误轮次生成待审候选</text>
+<rect x="396" y="351" width="180" height="80" rx="12" fill="#eeeaff" stroke="#594096"/>
+<text x="486.0" y="383" fill="#594096" text-anchor="middle" font-size="19" font-weight="650">Trace</text>
+<text x="486.0" y="410" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">按 ID 查证据</text>
+<path d="M367 391 H396" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<path d="M604 391 H576" stroke="#456581" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr)"/>
+<path d="M201 551 V588 H265 V614" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<path d="M775 551 V588 H525 V614" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="172" y="577" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">人工分析与选样</text>
+<text x="813" y="577" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">审核与脱敏</text>
+<rect x="72" y="614" width="525" height="80" rx="12" fill="#fff0db" stroke="#945015"/>
+<text x="334.5" y="646" fill="#945015" text-anchor="middle" font-size="19" font-weight="650">固定样本与版本 · 复现实验</text>
+<text x="334.5" y="673" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">四条会话重放与三十六条查询边界检查</text>
+<rect x="721" y="614" width="380" height="80" rx="12" fill="#fff0db" stroke="#945015"/>
+<text x="911.0" y="646" fill="#945015" text-anchor="middle" font-size="19" font-weight="650">发布前规则检查</text>
+<text x="911.0" y="673" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">通过 / 规则退化 / 评估失败</text>
+<path d="M597 654 H721" stroke="#456581" stroke-width="2" stroke-dasharray="none" fill="none" marker-end="url(#arr)"/>
+<text x="659" y="637" fill="#173653" text-anchor="middle" font-size="14" font-weight="400">比较</text>
+<text x="1026" y="265" fill="#173653" text-anchor="middle" font-size="15" font-weight="650">正常 80.00</text>
+<text x="1026" y="293" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">故障 120.00</text>
+<text x="1026" y="386" fill="#173653" text-anchor="middle" font-size="15" font-weight="650">先找首个</text>
+<text x="1026" y="411" fill="#173653" text-anchor="middle" font-size="15" font-weight="400">差异字段</text>
+</g></svg>

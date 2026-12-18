@@ -15,6 +15,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
+/** 记录一次串行问答各阶段的时间和用量。Book 是单请求对象，最终摘要和明细在同一事务内写入。 */
 @Component
 class RunLedger {
     record Stage(String name, String spanId, String fingerprint, long us, Long input, Long output,
@@ -34,7 +35,9 @@ class RunLedger {
     }
 
     // One synchronous request owns one book. Never share mutable state across turns.
-    Book begin(RunContext context) { return new Book(context); }    class Book {
+    Book begin(RunContext context) { return new Book(context); }
+
+    class Book {
         final RunContext run;
         final long start = System.nanoTime();
         final List<Stage> stages = new ArrayList<>();
@@ -45,6 +48,7 @@ class RunLedger {
 
         <T> T measure(String name, String fingerprint, Supplier<T> action) {
             var span = Span.current();
+            // 按阶段和指纹去重，第一次请求与后续物理重试都保留独立用量。
             boolean duplicate = fingerprint != null && !seen.add(name + fingerprint);
             if (fingerprint != null) span.setAttribute("app.fingerprint", fingerprint)
                     .setAttribute("app.duplicate", duplicate);
@@ -87,6 +91,7 @@ class RunLedger {
             String labels = String.join(",",flags);
             RunContext.flags(labels);
             long elapsed = (System.nanoTime()-start)/1000;
+            // 仅适用于串行且阶段不重叠的实现。并行改造时应改用时间区间并集。
             long gap = elapsed - stages.stream().mapToLong(Stage::us).sum();
             Span.current().setAttribute("app.elapsed_us",elapsed).setAttribute("app.gap_us",gap);
             if (firstOutput!=null) Span.current().setAttribute("app.first_output_us",firstOutput);
