@@ -62,3 +62,9 @@ curl -N http://127.0.0.1:8088/chat -H 'Content-Type: application/json' -d '{"tex
 SSE 将模型完整结果分段发送，未实现供应商逐 token 推送。写出断连时记录 cancelled。默认使用进程内 H2，持久化实验可设置 SPRING_DATASOURCE_URL 为文件型 H2，或设置 PostgreSQL 的 SPRING_DATASOURCE_URL、SPRING_DATASOURCE_USERNAME 和 SPRING_DATASOURCE_PASSWORD。
 
 live 模式使用 DB_URL（JDBC）、DB_USER、DB_PASSWORD、MODEL_ENDPOINT（完整 HTTPS Chat Completions URL）、MODEL_NAME、MODEL_API_KEY。经密钥管理注入后以 --spring.profiles.active=live 启动，禁止故障注入。调用会向指定供应商发送问题和检索片段。仅使用已授权的测试数据。语料为 Flyway 初始化的小型合成产品库，按产品和政策关键词检索，引用代表检索来源，不保证模型忠实度。
+
+在完成 make verify 和 make otel-w1 后运行 `sh code/smoke-docker-w1.sh` 可复验 PostgreSQL 重启回查。设置 WITH_COLLECTOR=1 会额外校验 Collector 配置，并通过本地 debug exporter 核对 Trace ID。需要 Docker、openssl 和相应镜像，脚本会清理本次临时容器。远端 Langfuse 需另行验收。
+
+## 本机 Langfuse
+
+[启动、登录与回查](deploy/local/README.md) · [Collector 端到端验收](reports/w1/langfuse.md)

@@ -1,0 +1,101 @@
+name: ops-w1
+x-config: &config
+  DATABASE_URL: postgresql://lf:${DB_PASS}@db:5432/lf
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_USER: lf
+  CLICKHOUSE_PASSWORD: ${CH_PASS}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${REDIS_PASS}
+  SALT: ${SALT}
+  ENCRYPTION_KEY: ${ENC}
+  NEXTAUTH_URL: http://localhost:13000
+  NEXTAUTH_SECRET: ${NEXT}
+  TELEMETRY_ENABLED: "false"
+  LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: "false"
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: us-east-1
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: localminio
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${S3_PASS}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+  NODE_OPTIONS: --max-old-space-size=1536
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lf
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, lf]
+      interval: 3s
+      retries: 40
+  redis:
+    image: redis/redis-stack-server:latest
+    environment:
+      REDIS_ARGS: --requirepass ${REDIS_PASS} --maxmemory-policy noeviction
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.12
+    environment:
+      CLICKHOUSE_USER: lf
+      CLICKHOUSE_PASSWORD: ${CH_PASS}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes: [ch:/var/lib/clickhouse]
+    healthcheck:
+      test: [CMD, wget, -qO-, http://127.0.0.1:8123/ping]
+      interval: 5s
+      retries: 40
+  minio:
+    image: milvusdb/minio:RELEASE.2024-12-18T13-15-44Z
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /data/langfuse && exec minio server /data"]
+    environment:
+      MINIO_ROOT_USER: localminio
+      MINIO_ROOT_PASSWORD: ${S3_PASS}
+    volumes: [s3:/data]
+  web:
+    image: langfuse/langfuse:3
+    ports: ["127.0.0.1:13000:3000"]
+    depends_on:
+      db: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_started}
+      minio: {condition: service_started}
+    environment:
+      <<: *config
+      LANGFUSE_INIT_ORG_ID: ops-w1
+      LANGFUSE_INIT_ORG_NAME: OpsCopilot
+      LANGFUSE_INIT_PROJECT_ID: agent-w1
+      LANGFUSE_INIT_PROJECT_NAME: Agent-W1
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${PK}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${SK}
+      LANGFUSE_INIT_USER_EMAIL: admin@opscopilot.local
+      LANGFUSE_INIT_USER_NAME: Local
+      LANGFUSE_INIT_USER_PASSWORD: ${LOGIN}
+      AUTH_DISABLE_SIGNUP: "true"
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://web:3000/api/public/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      retries: 60
+  worker:
+    image: langfuse/langfuse-worker:3
+    depends_on:
+      web: {condition: service_healthy}
+    environment: *config
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.123.0
+    depends_on:
+      web: {condition: service_healthy}
+    ports: ["127.0.0.1:14318:4318"]
+    volumes: ["../overlays/w1/collector-config.yaml:/config.yaml:ro"]
+    command: ["--config=/config.yaml"]
+    environment:
+      LF_BASE: http://web:3000
+      LF_AUTH: ${LF_AUTH}
+volumes:
+  db:
+  ch:
+  s3:
