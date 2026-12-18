@@ -59,7 +59,7 @@ curl -i http://127.0.0.1:8088/chat -H 'Content-Type: application/json' -d '{"tex
 curl -N http://127.0.0.1:8088/chat -H 'Content-Type: application/json' -d '{"text":"标准版退款","stream":true}'
 ```
 
-SSE 将模型完整结果分段发送，未实现供应商逐 token 推送。写出断连时记录 cancelled。默认使用进程内 H2，持久化实验可设置 SPRING_DATASOURCE_URL 为文件型 H2，或设置 PostgreSQL 的 SPRING_DATASOURCE_URL、SPRING_DATASOURCE_USERNAME 和 SPRING_DATASOURCE_PASSWORD。
+demo 将完整结果分段发送。live 在 stream=true 时转发供应商 SSE 增量，需支持 stream_options.include_usage，首个非空内容到达后不再自动重试。写出断连时记录 cancelled。默认使用进程内 H2，持久化实验可设置 SPRING_DATASOURCE_URL 为文件型 H2，或设置 PostgreSQL 的 SPRING_DATASOURCE_URL、SPRING_DATASOURCE_USERNAME 和 SPRING_DATASOURCE_PASSWORD。
 
 live 模式使用 DB_URL（JDBC）、DB_USER、DB_PASSWORD、MODEL_ENDPOINT（完整 HTTPS Chat Completions URL）、MODEL_NAME、MODEL_API_KEY。经密钥管理注入后以 --spring.profiles.active=live 启动，禁止故障注入。调用会向指定供应商发送问题和检索片段。仅使用已授权的测试数据。语料为 Flyway 初始化的小型合成产品库，按产品和政策关键词检索，引用代表检索来源，不保证模型忠实度。
 
@@ -68,3 +68,18 @@ live 模式使用 DB_URL（JDBC）、DB_USER、DB_PASSWORD、MODEL_ENDPOINT（�
 ## 本机 Langfuse
 
 [启动、登录与回查](deploy/local/README.md) · [Collector 端到端验收](reports/w1/langfuse.md)
+
+## 第二周 · 提示词对照
+
+启动 [本地 Langfuse](deploy/local/README.md) 后执行 `make demo-w2`。需 Python 3.9+。脚本在 127.0.0.1:18988 启动临时 demo 服务，交替执行 20 对请求和 4 条诊断请求，按 Trace ID 回查 Langfuse 并更新 [对照报告](reports/w2/prompt-experiment.md)、[重复分析](reports/w2/repeated-calls.md) 和 reports/w2/ledger.json。重复执行保留 Langfuse 历史，覆盖本地报告。
+
+常驻 demo 可通过以下命令验证组合筛选。live 禁用实验参数与查询入口。设置 PROMPT_VERSION=v2 并重启可切换到候选，回滚使用 v1。新增提示词需同步更新 prompts/refund/manifest.properties。配置 BUILD_VERSION、APP_ENV 标识发布和环境。
+
+```bash
+curl -fsS http://127.0.0.1:8088/chat -H 'Content-Type: application/json' -d '{"text":"标准版退款","scenario":"INVALID_JSON_RETRY","experiment":{"id":"w2-local","arm":"B","sample":"s01"}}'
+curl -fsS 'http://127.0.0.1:8088/v1/runs?arm=B&model=demo-stub&prompt_version=v2&flag=retry'
+```
+
+[观测契约与计费](reports/w2/telemetry-contract.md) · [实验门槛](reports/w2/plan.md)
+
+若 Langfuse 暂时繁忙，可使用 `python3 code/w2.py --resume` 仅重跑最近一次回查。断点位于 code/target/w2-replay.json。实验 JVM 关闭 JDBC 自动埋点，避免账本查询自身生成大量 Span。普通服务不受此设置影响。live 首个非空内容延迟见 app.ttft_us，最终用量由供应商 usage 块提供。未配置真实价格时不估算费用。

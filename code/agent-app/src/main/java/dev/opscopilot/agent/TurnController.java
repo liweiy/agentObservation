@@ -19,7 +19,8 @@ import java.util.UUID;
 @Profile({"demo", "live"})
 @RestController
 class TurnController {
-    record Request(@NotBlank @Size(max = 2000) String text, boolean stream, ModelPort.Scenario scenario) {}
+    record Request(@NotBlank @Size(max = 2000) String text, boolean stream, ModelPort.Scenario scenario,
+                   @Valid TurnService.Experiment experiment) {}
     private final TurnService service;
     private final ModelPort model;
     private final EvidenceStore store;
@@ -43,21 +44,22 @@ class TurnController {
     @PostMapping({"/v1/turns", "/chat"})
     TurnService.Answer turn(@Valid @RequestBody Request request, HttpServletResponse response) {
         var scenario = request.scenario() == null ? ModelPort.Scenario.NORMAL : request.scenario();
-        if (scenario != ModelPort.Scenario.NORMAL && !(model instanceof DemoModel))
+        if ((request.experiment() != null || scenario != ModelPort.Scenario.NORMAL) && !(model instanceof DemoModel))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if (request.stream()) {
             response.setContentType("text/event-stream;charset=UTF-8");
             response.setHeader("Cache-Control", "no-store");
-            service.answer(request.text(), scenario, answer -> {
-                event(response, "meta", Map.of("messageId", answer.messageId(), "runId", answer.runId()));
-                if (answer.answer() != null) {
-                    answer.answer().codePoints().forEach(cp -> event(response, "delta", Character.toString(cp)));
+            service.answer(request.text(), scenario, request.experiment(), new TurnService.Stream() {
+                public void begin(UUID message, UUID run) {
+                    event(response,"meta",Map.of("messageId",message,"runId",run));
                 }
+                public void delta(String chunk) { event(response,"delta",chunk); }
+            }, answer -> {
                 event(response, answer.answer() == null ? "error" : "done", answer);
             });
             return null;
         }
-        var answer = service.answer(request.text(), scenario, ignored -> {});
+        var answer = service.answer(request.text(), scenario, request.experiment(), ignored -> {});
         if ("timeout".equals(answer.status())) response.setStatus(504);
         if ("failed".equals(answer.status())) response.setStatus(502);
         return answer;

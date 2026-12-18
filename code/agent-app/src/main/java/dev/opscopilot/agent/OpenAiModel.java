@@ -10,7 +10,11 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
 import java.time.Duration;
-import java.util.List;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
+import java.util.concurrent.atomic.AtomicBoolean;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 
 @Component
@@ -35,13 +39,44 @@ class OpenAiModel implements ModelPort {
     public String name() { return model; }
 
     public Reply chat(Prompt prompt, Scenario scenario, int attempt) {
+        return call(prompt, null);
+    }
+
+    Reply call(Prompt prompt, Consumer<String> delta) {
         try {
             var messages = prompt.getInstructions().stream().map(m ->
                     Map.of("role", m.getMessageType().getValue(), "content", m.getText())).toList();
+            var payload = new java.util.HashMap<String,Object>();
+            payload.put("model", model);
+            payload.put("temperature", 0);
+            payload.put("messages", messages);
+            if (delta != null) {
+                payload.put("stream",true);
+                payload.put("stream_options",Map.of("include_usage",true));
+            }
             var request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(12))
                     .header("Authorization", "Bearer " + token).header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(
-                            Map.of("model", model, "temperature", 0, "messages", messages)))).build();
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(payload))).build();
+            if (delta != null) {
+                var streamed = client.send(request,HttpResponse.BodyHandlers.ofInputStream());
+                try (var body = streamed.body()) {
+                    if (streamed.statusCode()!=200) throw new UpstreamFailure();
+                    var expired = new AtomicBoolean();
+                    var guard = Thread.startVirtualThread(() -> {
+                        try {
+                            Thread.sleep(12000);
+                            expired.set(true);
+                            body.close();
+                        } catch (InterruptedException | IOException ignored) { }
+                    });
+                    try {
+                        return readStream(body,delta);
+                    } catch (IOException | InvalidResponse e) {
+                        if (expired.get()) throw new Timeout();
+                        throw e;
+                    } finally { guard.interrupt(); }
+                }
+            }
             var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) throw new UpstreamFailure();
             var root = json.readTree(response.body());
@@ -49,10 +84,7 @@ class OpenAiModel implements ModelPort {
             var usage = root.path("usage");
             var content = choice.path("message").path("content");
             if (!content.isTextual() || content.asText().isBlank()) throw new InvalidResponse();
-            return new Reply(content.asText(), root.path("model").asText(model),
-                    usage.path("prompt_tokens").isIntegralNumber() ? usage.path("prompt_tokens").longValue() : null,
-                    usage.path("completion_tokens").isIntegralNumber() ? usage.path("completion_tokens").longValue() : null,
-                    choice.path("finish_reason").asText("unknown"));
+            return reply(content.asText(),root.path("model").asText(model),usage,choice.path("finish_reason").asText("unknown"));
         } catch (HttpTimeoutException e) {
             throw new Timeout();
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
@@ -63,5 +95,39 @@ class OpenAiModel implements ModelPort {
         } catch (IOException e) {
             throw new UpstreamFailure();
         }
+    }
+
+    Reply readStream(InputStream input, Consumer<String> delta) throws IOException {
+        var reader = new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8));
+        var text = new StringBuilder();
+        JsonNode usage = json.createObjectNode();
+        String actual = model, finish = "unknown";
+        for (String line; (line=reader.readLine()) != null;) {
+            if (!line.startsWith("data:")) continue;
+            String data = line.substring(5).strip();
+            if (data.equals("[DONE]")) {
+                if (text.isEmpty()) throw new InvalidResponse();
+                return reply(text.toString(),actual,usage,finish);
+            }
+            var event = json.readTree(data);
+            if (event.has("error")) throw new UpstreamFailure();
+            actual = event.path("model").asText(actual);
+            if (event.hasNonNull("usage")) usage = event.get("usage");
+            var choice = event.path("choices").path(0);
+            finish = choice.path("finish_reason").asText(finish);
+            String chunk = choice.path("delta").path("content").asText("");
+            if (!chunk.isEmpty()) {
+                text.append(chunk);
+                delta.accept(chunk);
+            }
+        }
+        throw new InvalidResponse();
+    }
+
+    private Reply reply(String text, String actual, JsonNode usage, String finish) {
+        return new Reply(text,actual,
+                usage.path("prompt_tokens").isIntegralNumber() ? usage.path("prompt_tokens").longValue() : null,
+                usage.path("completion_tokens").isIntegralNumber() ? usage.path("completion_tokens").longValue() : null,
+                usage.path("prompt_tokens_details").path("cached_tokens").asLong(0),finish);
     }
 }

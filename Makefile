@@ -10,3 +10,7 @@ otel-w1:
 verify:
 	$(MVN) -B -f code/pom.xml verify
 	kubectl kustomize deploy/overlays/w1 > /dev/null
+
+.PHONY: demo-w2
+demo-w2: verify otel-w1
+	sh code/w2.sh

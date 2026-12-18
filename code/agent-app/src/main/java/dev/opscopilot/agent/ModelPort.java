@@ -5,8 +5,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 interface ModelPort {
-    enum Scenario { NORMAL, MODEL_TIMEOUT, EMPTY_EVIDENCE, INVALID_JSON_RETRY }
-    record Reply(String text, String model, Long input, Long output, String finish) {}
+    enum Scenario { NORMAL, MODEL_TIMEOUT, EMPTY_EVIDENCE, INVALID_JSON_RETRY, REPEAT_SEARCH, SLOW }
+    record Reply(String text, String model, Long input, Long output, Long cached, String finish) {}
     class Timeout extends RuntimeException {}
     class InvalidResponse extends RuntimeException {}
     class UpstreamFailure extends RuntimeException {}
@@ -21,9 +21,15 @@ class DemoModel implements ModelPort {
 
     public Reply chat(Prompt prompt, Scenario scenario, int attempt) {
         if (scenario == Scenario.MODEL_TIMEOUT) throw new Timeout();
-        if (scenario == Scenario.INVALID_JSON_RETRY && attempt == 1) throw new InvalidResponse();
+        if (scenario == Scenario.INVALID_JSON_RETRY && attempt == 1)
+            return new Reply(null, name(), 24L, 2L, 0L, "invalid_json");
+        if (scenario == Scenario.SLOW) java.util.concurrent.locks.LockSupport.parkNanos(130_000_000);
+        String system = prompt.getInstructions().getFirst().getText();
+        boolean cite = system.contains("回答末尾必须附上来源编号");
         String text = scenario == Scenario.EMPTY_EVIDENCE ? "14 天内。" :
                 prompt.getInstructions().getFirst().getText().contains("标准版退款期为7天") ? "7 天内。" : "30 天内。";
-        return new Reply(text, name(), 24L, 5L, "stop");
+        if (cite && scenario == Scenario.EMPTY_EVIDENCE) text = "暂无有效依据";
+        else if (cite) text += system.contains("P1/v2#1") ? "[P1/v2#1]" : "[P2/v1#1]";
+        return new Reply(text, name(), cite ? 28L : 24L, cite ? 8L : 5L, 0L, "stop");
     }
 }
